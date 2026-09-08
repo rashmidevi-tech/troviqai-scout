@@ -270,3 +270,177 @@ Tested the updated Admin Panel validation locally.
 - Valid email → accepted.
 
 All tested validation cases worked as expected.
+
+
+## Prompt 5 — Workspace Panel UI
+
+### Initial Prompt
+
+I have completed and verified the Admin Panel.
+
+The next requirement is to implement the initial Workspace Panel UI for Stage 1.
+
+Requirements:
+
+1. Role selection
+- When the page initially loads, neither Admin nor User should be selected.
+- Do not display any panel until the user selects a role.
+- Display a simple message such as "Please select a role to continue." when no role is selected.
+
+2. User role
+- When the User role is selected, display only the Workspace Panel.
+- The Workspace Panel should be displayed as a card.
+- The card should contain an input where the user can enter either a company name or a company URL.
+- Include a "Start" button.
+- Add basic validation:
+  - The company name or URL input is required.
+  - Display a simple validation message when it is empty.
+- For now, when the user submits valid input, simply display the entered company name or URL on the page to demonstrate the local flow.
+- Do not call any API.
+
+3. Admin role
+- When the Admin role is selected, display two cards one below the other:
+  - Admin Panel
+  - Workspace Panel
+- Initially, both cards should be collapsed and show only their headings.
+- When the user clicks the Admin Panel card, it should expand and display the existing Admin Panel form.
+- When the user clicks the Workspace Panel card, it should expand and display the Workspace Panel form.
+- Only the selected card should be expanded at a time.
+- Do not display the contents of both panels simultaneously.
+
+4. Workspace state isolation
+- Workspace data should not carry over when switching between roles.
+- For example, if the User enters "Microsoft" in the Workspace Panel and then switches to Admin, the Admin's Workspace Panel should start with an empty input and no previous submission result.
+- Similarly, switching back to User should give the User a fresh Workspace Panel state.
+
+5. Existing functionality
+- Keep the existing Admin Panel validation and functionality unchanged.
+- Keep the existing Workspace Panel validation and local submission behavior unchanged apart from the UI/state changes described above.
+- Do not implement Firecrawl yet.
+- Do not create the backend yet.
+- Do not implement the AI-generated company summary yet.
+- Do not implement SendGrid.
+- Do not add routing or external libraries.
+- Keep the implementation simple and easy to understand.
+
+Before making changes, explain which files you plan to modify and why.
+
+### Claude Response / Recommendation
+
+Claude proposed modifying:
+- `frontend/src/App.jsx`
+- `frontend/src/App.css`
+
+It proposed:
+- Creating a reusable `Card` component.
+- Displaying Admin Panel and Workspace Panel as separate cards for the Admin role.
+- Keeping both cards collapsed initially.
+- Displaying the User's Workspace Panel as a card.
+- Using `key={role}` on `WorkspacePanel` to reset its state when switching between Admin and User.
+- Keeping the existing Admin Panel and Workspace Panel form logic unchanged.
+
+### Decision
+
+Accepted.
+
+### Changes Made
+
+Implemented the initial Workspace Panel UI using the reusable `Card` component and added the required card styling.
+
+The Workspace Panel accepts a company name or URL and demonstrates the local submission flow without calling an API.
+
+### Initial Verification
+
+Tested the Workspace Panel locally.
+
+- Empty company name/URL → validation message displayed correctly.
+- Valid company name such as `Microsoft` → displayed correctly after submission.
+- Valid company URL → displayed correctly after submission.
+- Whitespace-only input → validation message displayed correctly.
+
+All initial Workspace Panel tests passed.
+
+### Observation During Testing
+
+During testing, I noticed additional UI and state behavior that needed improvement:
+
+- When the Admin role was selected, both Admin Panel and Workspace Panel were displayed with their contents instead of being collapsed cards.
+- Data entered in the Workspace Panel under the User role was still visible after switching to the Admin role.
+- A role was selected automatically when the page loaded instead of allowing the end user to explicitly select a role.
+- The User's Workspace Panel was automatically expanded instead of initially being collapsed.
+- Clicking an already-expanded panel should collapse that panel.
+
+### Follow-up Requirements
+
+I asked Claude to update the Workspace UI based on these observations.
+
+The required behavior was:
+
+- For Admin, display Admin Panel and Workspace Panel as separate cards, one below the other.
+- Both Admin cards should initially be collapsed.
+- Clicking a card should expand it.
+- Only one Admin card should be expanded at a time.
+- Clicking the currently expanded Admin card again should collapse it.
+- For User, display only the Workspace Panel card.
+- The User Workspace Panel should also initially be collapsed.
+- Clicking the User Workspace Panel should expand it.
+- Clicking it again should collapse it.
+- No role should be selected when the page initially loads.
+- No panel should be displayed until the user selects a role.
+- Workspace state should be reset when switching between User and Admin so data entered under one role does not appear under the other role.
+- Existing Admin Panel and Workspace Panel functionality should remain unchanged.
+- No routing, external libraries, backend, Firecrawl, SendGrid, or AI functionality should be added.
+
+### Claude Response / Recommendation
+
+Claude proposed the following implementation:
+
+- Use `role` state with an initial value of `null` so neither role is selected initially.
+- Add a reusable `Card` component for the collapsible panels.
+- Use `adminView` state to track which Admin card is expanded.
+- Use `userWorkspaceExpanded` state to control the User Workspace card.
+- Use a toggle function so clicking an expanded Admin card collapses it.
+- Keep only one Admin card expanded at a time.
+- Keep `key={role}` on `WorkspacePanel` so switching roles creates a fresh Workspace Panel instance and resets its state.
+- Use conditional rendering so no panel is displayed until a role is selected.
+
+Claude also explained that collapsing a card conditionally unmounts its contents, which means data entered into a card is discarded when that card is collapsed and reopened. This was left unchanged because the requirement only required state isolation when switching roles.
+
+### Decision
+
+Accepted.
+
+### Reason
+
+The updated implementation matches the intended user experience:
+
+- The user explicitly selects a role.
+- Admin has access to both panels through expandable cards.
+- User has access only to the Workspace Panel.
+- Only the selected card is expanded.
+- Clicking an expanded card collapses it.
+- Workspace state does not carry over between roles.
+- The implementation remains simple and does not introduce unnecessary routing, libraries, or backend functionality.
+
+### Final Verification
+
+Tested the updated Workspace Panel UI locally.
+
+- Initial page load → neither Admin nor User is selected.
+- No panel is displayed before a role is selected.
+- Admin role → Admin Panel and Workspace Panel are displayed as separate cards.
+- Admin cards → both cards are initially collapsed.
+- Clicking Admin Panel → expands the Admin Panel.
+- Clicking Admin Panel again → collapses the Admin Panel.
+- Clicking Workspace Panel → expands the Workspace Panel and collapses the Admin Panel.
+- Clicking Workspace Panel again → collapses the Workspace Panel.
+- User role → only the Workspace Panel card is displayed.
+- User Workspace Panel → initially collapsed.
+- Clicking the User Workspace Panel → expands it.
+- Clicking it again → collapses it.
+- Workspace data entered under User does not appear after switching to Admin.
+- Workspace data is reset when switching between roles.
+- Existing Admin Panel validation and functionality continue to work.
+- Existing Workspace Panel validation and local submission behavior continue to work.
+
+All tested scenarios passed successfully.

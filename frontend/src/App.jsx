@@ -1,12 +1,22 @@
 import { useState } from 'react'
 import './App.css'
 
+function Card({ title, expanded, onClick, children }) {
+  return (
+    <div className={`card ${expanded ? 'card-expanded' : 'card-collapsed'}`}>
+      <div className="card-header" onClick={onClick}>
+        <h2>{title}</h2>
+      </div>
+      {expanded && <div className="card-body">{children}</div>}
+    </div>
+  )
+}
+
 function AdminPanel() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
-
 
   const namePattern = /^[A-Za-z\s]+$/
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -40,7 +50,6 @@ function AdminPanel() {
     setSubmitted(false)
 
     if (Object.keys(newErrors).length === 0) {
-      // No API call yet — just demonstrate successful local submission.
       setSubmitted(true)
       setName('')
       setEmail('')
@@ -48,45 +57,84 @@ function AdminPanel() {
   }
 
   return (
-    <div className="panel">
-      <h2>Admin Panel</h2>
-      <form onSubmit={handleSubmit} noValidate>
-        <div className="form-field">
-          <label htmlFor="name">Name</label>
-          <input
-            id="name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          {errors.name && <p className="error">{errors.name}</p>}
-        </div>
+    <form onSubmit={handleSubmit} noValidate>
+      <div className="form-field">
+        <label htmlFor="name">Name</label>
+        <input
+          id="name"
+          type="text"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+        {errors.name && <p className="error">{errors.name}</p>}
+      </div>
 
-        <div className="form-field">
-          <label htmlFor="email">Email</label>
-          <input
-            id="email"
-            type="text"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          {errors.email && <p className="error">{errors.email}</p>}
-        </div>
+      <div className="form-field">
+        <label htmlFor="email">Email</label>
+        <input
+          id="email"
+          type="text"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+        />
+        {errors.email && <p className="error">{errors.email}</p>}
+      </div>
 
-        <button type="submit">Send</button>
+      <button type="submit">Send</button>
 
-        {submitted && <p className="success">User added (locally only — no email sent).</p>}
-      </form>
-    </div>
+      {submitted && <p className="success">User added (locally only — no email sent).</p>}
+    </form>
   )
 }
 
 function WorkspacePanel() {
-  return <div className="panel">Workspace Panel (placeholder)</div>
+  const [input, setInput] = useState('')
+  const [error, setError] = useState('')
+  const [submittedValue, setSubmittedValue] = useState(null)
+
+  function handleSubmit(e) {
+    e.preventDefault()
+
+    if (input.trim().length === 0) {
+      setError('Company name or URL is required.')
+      setSubmittedValue(null)
+      return
+    }
+
+    setError('')
+    setSubmittedValue(input.trim())
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <div className="form-field">
+        <label htmlFor="companyInput">Company name or URL</label>
+        <input
+          id="companyInput"
+          type="text"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        {error && <p className="error">{error}</p>}
+      </div>
+
+      <button type="submit">Start</button>
+
+      {submittedValue && (
+        <p className="success">You entered: {submittedValue}</p>
+      )}
+    </form>
+  )
 }
 
 function App() {
-  const [role, setRole] = useState('User')
+  const [role, setRole] = useState(null)
+  const [adminView, setAdminView] = useState(null)
+  const [userWorkspaceExpanded, setUserWorkspaceExpanded] = useState(false)
+
+  function toggleAdminView(view) {
+    setAdminView((current) => (current === view ? null : view))
+  }
 
   return (
     <div className="app">
@@ -115,10 +163,36 @@ function App() {
         </label>
       </div>
 
-      <div className="panels">
-        {role === 'Admin' && <AdminPanel />}
-        <WorkspacePanel />
-      </div>
+      {role === null && <p>Please select a role to continue.</p>}
+
+      {role === 'User' && (
+        <Card
+          title="Workspace Panel"
+          expanded={userWorkspaceExpanded}
+          onClick={() => setUserWorkspaceExpanded((prev) => !prev)}
+        >
+          <WorkspacePanel key={role} />
+        </Card>
+      )}
+
+      {role === 'Admin' && (
+        <div className="panels">
+          <Card
+            title="Admin Panel"
+            expanded={adminView === 'Admin'}
+            onClick={() => toggleAdminView('Admin')}
+          >
+            <AdminPanel />
+          </Card>
+          <Card
+            title="Workspace Panel"
+            expanded={adminView === 'Workspace'}
+            onClick={() => toggleAdminView('Workspace')}
+          >
+            <WorkspacePanel key={role} />
+          </Card>
+        </div>
+      )}
     </div>
   )
 }
