@@ -90,19 +90,40 @@ function AdminPanel() {
 function WorkspacePanel() {
   const [input, setInput] = useState('')
   const [error, setError] = useState('')
-  const [submittedValue, setSubmittedValue] = useState(null)
+  const [apiError, setApiError] = useState('')
+  const [result, setResult] = useState(null)
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
     if (input.trim().length === 0) {
       setError('Company name or URL is required.')
-      setSubmittedValue(null)
+      setResult(null)
+      setApiError('')
       return
     }
 
     setError('')
-    setSubmittedValue(input.trim())
+    setApiError('')
+    setResult(null)
+
+    try {
+      const response = await fetch('http://localhost:8000/api/company/summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ company: input.trim() }),
+      })
+
+      if (!response.ok) {
+        setApiError('Something went wrong while contacting the server. Please try again.')
+        return
+      }
+
+      const data = await response.json()
+      setResult(data)
+    } catch (err) {
+      setApiError('Unable to reach the server. Please check that the backend is running.')
+    }
   }
 
   return (
@@ -120,8 +141,12 @@ function WorkspacePanel() {
 
       <button type="submit">Start</button>
 
-      {submittedValue && (
-        <p className="success">You entered: {submittedValue}</p>
+      {apiError && <p className="error">{apiError}</p>}
+
+      {result && (
+        <p className="success">
+          Company: {result.company} — {result.message}
+        </p>
       )}
     </form>
   )

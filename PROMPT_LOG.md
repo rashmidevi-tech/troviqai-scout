@@ -444,3 +444,320 @@ Tested the updated Workspace Panel UI locally.
 - Existing Workspace Panel validation and local submission behavior continue to work.
 
 All tested scenarios passed successfully.
+
+## Prompt #6 — FastAPI Backend + Company Summary API
+
+### Prompt
+
+I have completed and verified the Admin Panel, Workspace Panel UI, and the FastAPI backend foundation.
+
+The backend currently contains:
+- `backend/main.py`
+- `backend/requirements.txt`
+- `backend/.gitignore`
+- A working `GET /health` endpoint.
+
+The next step is to add the API structure required for Workspace Panel — Stage 1.
+
+Important:
+- Do not implement Firecrawl yet.
+- Do not implement LLM/AI summary generation yet.
+- We will add those in separate steps after this API structure is working.
+- Do not implement SendGrid.
+- Do not add a database.
+- Do not add authentication.
+- Do not add external libraries unless they are strictly required for this API structure.
+
+Requirements:
+
+1. Backend API
+
+Add:
+
+`POST /api/company/summary`
+
+This API will eventually:
+- accept a company name or URL,
+- use Firecrawl to crawl the company,
+- use an LLM to generate a company summary.
+
+For this step, only create the API structure. Do not call Firecrawl or an LLM yet.
+
+2. Request model
+
+Create a simple request model using Pydantic.
+
+The request should contain:
+
+- `company`
+
+Example request:
+
+{
+  "company": "Microsoft"
+}
+
+The company field is required.
+
+Add basic validation so an empty or whitespace-only company value is rejected.
+
+3. Response model
+
+Create a simple response model for the temporary API response.
+
+For now, return a clearly identifiable placeholder response indicating that the company summary generation is not implemented yet.
+
+For example, the response can contain:
+- the submitted company value
+- a simple status/message indicating that the summary generation will be implemented in the next step.
+
+Do not create fake company information such as fake services, industry, or location.
+
+4. Frontend
+
+Update the existing Workspace Panel so that when the user enters a valid company name or URL and clicks `Start`, it calls:
+
+`POST /api/company/summary`
+
+Send the company value in the request body.
+
+Display the API response on the page.
+
+Keep the existing Workspace validation behavior unchanged.
+
+Do not change the Admin Panel functionality.
+
+Do not change the role-selection behavior.
+
+5. API error handling
+
+Handle basic API errors clearly on the frontend.
+
+If the backend returns a validation or server error, display a simple error message to the user.
+
+6. CORS
+
+Because the React frontend and FastAPI backend run on different local ports, configure the backend to allow the local frontend to call the API.
+
+Keep the CORS configuration simple and limited to the local development frontend origin.
+
+Do not allow all origins (`*`).
+
+7. Code structure
+
+Keep the implementation simple and easy to understand.
+
+Do not over-engineer the backend.
+
+If you decide to create additional files, explain why they are necessary before creating them.
+
+8. Existing functionality
+
+Do not modify:
+- `DESIGN.md`
+- `README.md`
+- Admin Panel validation/functionality
+- role selection behavior
+
+Do not implement:
+- Firecrawl
+- LLM integration
+- SendGrid
+- database
+- authentication
+- Stage 2
+- Stage 3
+
+Before making changes, explain:
+- which files you plan to modify/create,
+- what each change is responsible for,
+- how the frontend will communicate with the backend,
+- how you will handle CORS.
+
+After making the changes, explain:
+- how to start the backend,
+- how to start the frontend,
+- how to test the API,
+- what response I should expect when entering a company such as `Microsoft`.
+
+### Coding Assistant Response
+
+The coding assistant proposed modifying:
+
+- `backend/main.py`
+- `frontend/src/App.jsx`
+
+`backend/requirements.txt` remained unchanged.
+
+The assistant proposed adding:
+
+- CORS middleware restricted to `http://localhost:5173`
+- A Pydantic `CompanySummaryRequest` model
+- Validation to reject empty or whitespace-only company input
+- A `CompanySummaryResponse` model
+- `POST /api/company/summary`
+- A temporary placeholder response
+- Frontend `fetch()` integration
+- Separate API error handling
+
+The assistant kept the implementation simple by keeping the models and endpoint in `main.py` instead of creating additional router/model/schema folders.
+
+### Decision
+
+Accepted.
+
+The proposed implementation matched the requested scope.
+
+It created the first actual application API required for the Workspace Stage 1 flow while deliberately postponing Firecrawl and LLM integration to separate steps.
+
+The CORS configuration was also appropriately restricted to the local Vite frontend instead of allowing all origins.
+
+### Implementation
+
+The backend was extended with:
+
+`POST /api/company/summary`
+
+The API accepts:
+
+{
+  "company": "Microsoft"
+}
+
+and currently returns a placeholder response because Firecrawl and AI summarization are not yet implemented.
+
+The frontend Workspace Panel was updated to call the backend using the native `fetch()` API.
+
+The frontend sends the company value as JSON and displays the backend response.
+
+The existing Admin Panel and role-selection functionality were kept unchanged.
+
+### CORS
+
+CORS was configured to allow the local Vite frontend origin:
+
+`http://localhost:5173`
+
+The configuration does not use a wildcard origin.
+
+### Issue Encountered During Earlier Backend Setup
+
+During the backend setup, the files were initially created without their required extensions:
+
+- `main`
+- `requirements`
+
+This caused `pip install -r requirements.txt` to fail because `requirements.txt` did not exist.
+
+The files were renamed to:
+
+- `main.py`
+- `requirements.txt`
+
+After correcting the filenames, dependency installation completed successfully.
+
+This issue was identified and corrected before continuing with Prompt #6 implementation.
+
+### Verification
+
+#### Test 1 — Backend health check
+
+Started the FastAPI backend successfully.
+
+Verified:
+
+`GET /health`
+
+The endpoint returned HTTP 200 with:
+
+{
+  "status": "ok"
+}
+
+Result: Passed.
+
+#### Test 2 — Company summary API
+
+Sent:
+
+`POST /api/company/summary`
+
+with:
+
+{
+  "company": "Microsoft"
+}
+
+The API returned the expected placeholder response:
+
+{
+  "company": "Microsoft",
+  "status": "not_implemented",
+  "message": "Company summary generation will be implemented in a future step."
+}
+
+Result: Passed.
+
+#### Test 3 — Backend validation
+
+Sent a whitespace-only company value to:
+
+`POST /api/company/summary`
+
+The backend correctly rejected the request with HTTP 422.
+
+The validation prevented an empty or whitespace-only company value from being processed.
+
+Result: Passed.
+
+#### Test 4 — Frontend to backend integration
+
+Started both the React frontend and FastAPI backend.
+
+Selected:
+
+`User → Workspace Panel`
+
+Entered:
+
+`Microsoft`
+
+and clicked `Start`.
+
+The frontend successfully called:
+
+`POST /api/company/summary`
+
+and displayed the response returned by the backend.
+
+Result: Passed.
+
+#### Test 5 — Backend unavailable
+
+Stopped the FastAPI backend while keeping the React frontend running.
+
+Submitted:
+
+`Microsoft`
+
+from the Workspace Panel.
+
+The frontend correctly displayed:
+
+`Unable to reach the server. Please check that the backend is running.`
+
+Result: Passed.
+
+### Final Verification Result
+
+All five Prompt #6 tests passed successfully.
+
+The React frontend and FastAPI backend are now communicating correctly through:
+
+`POST /api/company/summary`
+
+The API currently returns a placeholder response.
+
+Firecrawl crawling and AI-generated company summarization have not yet been implemented and will be added in the next steps.
+
+No SendGrid integration, database, authentication, Stage 2, or Stage 3 functionality was added.
