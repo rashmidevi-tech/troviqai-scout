@@ -761,3 +761,61 @@ The API currently returns a placeholder response.
 Firecrawl crawling and AI-generated company summarization have not yet been implemented and will be added in the next steps.
 
 No SendGrid integration, database, authentication, Stage 2, or Stage 3 functionality was added.
+
+## Prompt #7 — Firecrawl Integration
+
+### User Prompt
+
+I have completed and verified the Admin Panel, Workspace Panel, FastAPI backend, and the `POST /api/company/summary` API.
+
+The next step is to integrate Firecrawl into the existing Workspace Stage 1 flow.
+
+The Stage 1 requirement is:
+- Accept a company name or URL.
+- Crawl the company using Firecrawl.
+- The crawled content will later be passed to an LLM to generate the company summary.
+
+For this step, implement only the Firecrawl integration.
+
+Do NOT implement the LLM/AI summary yet.
+
+### Implementation
+
+The coding assistant proposed and implemented:
+
+- Added the Firecrawl Python dependency.
+- Added `python-dotenv` for environment variable loading.
+- Added `FIRECRAWL_API_KEY` configuration through a local `.env` file.
+- Added `.env` to `backend/.gitignore`.
+- Added `backend/.env.example` without a real API key.
+- Created `backend/services/firecrawl_service.py` to keep Firecrawl-specific logic separate from the FastAPI route.
+- Updated `backend/main.py` so `POST /api/company/summary` calls the Firecrawl service.
+- Added support for both company URLs and company names.
+- For URLs, Firecrawl scrapes the specified URL.
+- For company names, Firecrawl search is used to find a suitable website result.
+- Returned crawled Markdown content in the API response for verification.
+- Updated the Workspace Panel to display the crawled content.
+- Updated frontend error handling so backend `detail` messages are displayed to the user.
+- No LLM/AI summary, SendGrid, database, authentication, Stage 2, or Stage 3 functionality was implemented.
+
+### Testing and Verification
+
+The following tests were completed successfully:
+
+1. Firecrawl dependency installation — passed.
+2. Backend startup — passed.
+3. `GET /health` — passed.
+4. Direct company URL using `https://www.firecrawl.dev` — passed.
+5. Company name using `Microsoft` — passed.
+6. Company name using `Google` — passed.
+7. Frontend displayed crawled content — passed.
+8. Missing Firecrawl API key error handling — passed.
+9. Frontend displayed the backend error message:
+   `Firecrawl API key is not configured on the server.` — passed.
+10. Existing functionality remained working during testing.
+
+### Decision
+
+Prompt #7 implementation and testing are complete and accepted.
+
+The LLM/AI summary generation will be implemented in a later step.

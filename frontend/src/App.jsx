@@ -114,12 +114,16 @@ function WorkspacePanel() {
         body: JSON.stringify({ company: input.trim() }),
       })
 
+      const data = await response.json()
+
       if (!response.ok) {
-        setApiError('Something went wrong while contacting the server. Please try again.')
+        setApiError(
+          data.detail ||
+          'Something went wrong while contacting the server. Please try again.'
+        )
         return
       }
 
-      const data = await response.json()
       setResult(data)
     } catch (err) {
       setApiError('Unable to reach the server. Please check that the backend is running.')
@@ -144,9 +148,11 @@ function WorkspacePanel() {
       {apiError && <p className="error">{apiError}</p>}
 
       {result && (
-        <p className="success">
-          Company: {result.company} — {result.message}
-        </p>
+        <div className="success">
+          <p>Company: {result.company} — {result.message}</p>
+          <p><strong>Crawled content preview:</strong></p>
+          <pre className="crawled-content">{result.crawled_content}</pre>
+        </div>
       )}
     </form>
   )
