@@ -22,3 +22,28 @@
   border-radius: 8px;
   padding: 1rem;
 }
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-bottom: 1rem;
+}
+
+.form-field input {
+  padding: 0.4rem;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+}
+
+.error {
+  color: #c0392b;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.success {
+  color: #27ae60;
+  font-size: 0.9rem;
+  margin-top: 0.75rem;
+}

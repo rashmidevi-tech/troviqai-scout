@@ -114,3 +114,159 @@ The Admin role was tested and displayed both the Admin Panel and Workspace Panel
 ### Git Commit
 
 `feat: add role selection`
+
+
+## Prompt 3 — Admin Panel UI
+
+### Prompt
+
+I have completed and verified the mocked Admin/User role selection.
+
+The next requirement is to implement only the Admin Panel UI.
+
+Requirements:
+- The Admin Panel should contain an "Add User" form.
+- Include fields for:
+  - Name
+  - Email
+- Include a "Send" button.
+- Add basic client-side validation:
+  - Name is required.
+  - Email is required and should have basic email format validation.
+- Display a simple validation message when the input is invalid.
+- For now, the Send button should NOT call an API or send an email.
+- The form can simply demonstrate successful submission locally.
+- Keep the implementation simple and easy to understand.
+- Do not implement SendGrid yet.
+- Do not create the backend yet.
+- Do not modify the Workspace Panel functionality.
+- Do not add routing, authentication, or external libraries.
+- Do not modify DESIGN.md or README.md or PROMPT_LOG.md.
+
+Before making changes, explain which files you plan to modify and why.
+
+### Claude Response / Recommendation
+
+Claude explained that it could not access the local repository directly.
+
+It proposed modifying only:
+- `frontend/src/App.jsx`
+- `frontend/src/App.css`
+
+The proposed implementation replaces the Admin Panel placeholder with an Add User form containing Name and Email fields, basic client-side validation, and a local-only Send action.
+
+The Workspace Panel and existing role-selection logic remain unchanged.
+
+Claude did not introduce routing, authentication, external libraries, backend integration, or SendGrid.
+
+### Decision
+
+Accepted.
+
+### Changes Made
+
+Replaced the Admin Panel placeholder in `App.jsx` with the form implementation proposed by Claude and added the corresponding validation/error/success styles to `App.css`.
+
+### Reason
+
+The implementation satisfied the Admin Panel UI requirement while keeping the feature simple and separating the UI work from the later backend and SendGrid integration.
+
+### Verification
+
+Tested the Admin Panel locally.
+
+- Empty Name → validation message displayed correctly.
+- Empty Email → validation message displayed correctly.
+- Invalid Email → validation message displayed correctly.
+- Valid Name and Email → local success message displayed correctly.
+- No API or email was sent.
+
+All initial Admin Panel tests passed.
+
+## Prompt 4 — Improve Admin Panel Validation
+
+### Prompt
+
+I tested the Admin Panel form and the required-field and email validations are working correctly.
+
+I also want to add space-related validation, as I noticed two issues during testing:
+
+**Issue 1 — Name accepts numbers**
+
+The Name field currently accepts numbers, for example `12345`.
+
+**Issue 2 — Name and Email accept leading/trailing spaces**
+
+The Name and Email fields currently allow whitespace at the beginning or end of the input. For example:
+- `" Rashmi"` should be rejected.
+- `"Rashmi "` should be rejected.
+- `" rashmi@example.com"` should be rejected.
+- `"rashmi@example.com "` should be rejected.
+
+Please update the validation so that:
+
+**Name:**
+- is required
+- must not start or end with whitespace
+- accepts normal names containing letters and spaces
+- rejects numbers
+- rejects inappropriate special characters
+
+**Email:**
+- is required
+- must not start or end with whitespace
+- should continue using the existing basic email format validation
+
+Please keep the validation simple and easy to understand.
+
+Before making changes, explain exactly what validation you plan to add and which files you will modify.
+
+Do not add external libraries.
+Do not implement backend or SendGrid functionality.
+Do not modify the Workspace Panel or role selection.
+
+### Claude Response / Recommendation
+
+Claude proposed modifying only the `validate()` function inside `frontend/src/App.jsx`.
+
+It identified that using `.trim()` before validation could hide leading/trailing whitespace. It proposed checking the raw input against its trimmed value before applying the name and email format validations.
+
+For Name:
+- Check required validation using the trimmed value.
+- Check for leading/trailing whitespace.
+- Check that the name contains only letters and spaces.
+
+For Email:
+- Check required validation using the trimmed value.
+- Check for leading/trailing whitespace.
+- Continue using the existing email format validation.
+
+No changes were proposed to the Workspace Panel, role selector, CSS, backend, or SendGrid.
+
+### Decision
+
+Accepted.
+
+### Changes Made
+
+Updated the `validate()` function in `frontend/src/App.jsx` with the additional name and email whitespace validation and name character validation.
+
+### Reason
+
+During testing of the initial Admin Panel implementation, I identified that numeric names and leading/trailing whitespace were being accepted. The updated validation addresses these cases while keeping the implementation simple.
+
+### Verification
+
+Tested the updated Admin Panel validation locally.
+
+- Leading whitespace in Name → rejected correctly.
+- Trailing whitespace in Name → rejected correctly.
+- Leading whitespace in Email → rejected correctly.
+- Trailing whitespace in Email → rejected correctly.
+- Name containing numbers → rejected correctly.
+- Name containing special characters → rejected correctly.
+- Valid name such as `Rashmi Devi` → accepted.
+- Invalid email format → rejected correctly.
+- Valid email → accepted.
+
+All tested validation cases worked as expected.
