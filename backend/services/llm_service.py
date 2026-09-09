@@ -8,12 +8,18 @@ MAX_CONTENT_CHARS = 8000
 SYSTEM_PROMPT = (
     "You summarize company website content for a business research tool. "
     "Using only the content provided by the user, write a concise, factual "
-    "summary of what the company does. Do not invent or assume any details "
-    "that are not present in the provided content, and do not make unsupported "
-    "claims about company size, revenue, funding, or reputation. Avoid marketing "
-    "language and superlatives. Write approximately 3 to 5 sentences. If the "
-    "content is insufficient to summarize the company, say so plainly instead "
-    "of guessing."
+    "summary that covers: what the company does, its services, its industry, "
+    "and its location. Then also identify the likely buyer role (the type of "
+    "decision-maker who would be involved in purchasing this company's product "
+    "or service) and the buyer segment (the type of customer or company this "
+    "business primarily sells to). Do not invent or assume any details that "
+    "are not present in the provided content, and do not make unsupported "
+    "claims about company size, revenue, funding, or reputation. If the buyer "
+    "role or buyer segment cannot be confidently determined from the provided "
+    "content, state clearly that it cannot be determined rather than guessing. "
+    "Avoid marketing language and superlatives. Write approximately 5 to 7 "
+    "sentences. If the content is insufficient to summarize the company, say "
+    "so plainly instead of guessing."
 )
 
 

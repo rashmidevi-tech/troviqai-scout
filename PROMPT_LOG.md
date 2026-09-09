@@ -1491,3 +1491,81 @@ The case study requires the Admin Panel Send action to send an invitation email 
 - Temporarily added backend debugging output while investigating the 403 error and removed the temporary debugging code after the issue was resolved.
 - Ran `git diff --check`; no whitespace errors were reported. The LF/CRLF message for `frontend/src/App.jsx` was only a Windows line-ending warning.
 
+
+## Prompt #11 — Stage 2: Buyer Role and Buyer Segment
+
+### Prompt sent to Claude
+I have completed and tested Stage 1 of my TroviqAI Scout case study.
+
+Stage 1 currently works as follows:
+- The user enters a company name or company URL.
+- The FastAPI backend uses Firecrawl to crawl/search the company.
+- The crawled content is passed to Gemini.
+- Gemini generates a factual company summary covering what the company does, its services, industry, and location.
+- The frontend displays the AI-generated summary and crawled content preview.
+- I have already tested the Stage 1 success and error flows, and I do not want to break the existing Stage 1 functionality.
+
+Now I want to implement ONLY Stage 2 from the case-study requirement:
+
+"Update the summary prompt so the output also identifies the buyer role and buyer segment."
+
+Please inspect the existing implementation and propose the smallest clean change needed to support this requirement.
+
+Requirements:
+1. Keep the existing Firecrawl integration unchanged unless a change is genuinely necessary.
+2. Keep the existing Gemini integration and error handling intact.
+3. Update the AI prompt so the generated output includes:
+   - What the company does
+   - Services
+   - Industry
+   - Location
+   - Buyer role
+   - Buyer segment
+4. The buyer role should identify the likely decision-maker/person involved in purchasing the company's product or service.
+5. The buyer segment should identify the relevant type of customer/company segment.
+6. Keep the output factual and grounded only in the crawled company information. If the buyer role or buyer segment cannot be determined confidently from the available content, the output should clearly say that it cannot be determined rather than inventing information.
+7. Preserve the existing API response structure if possible. Do not introduce unnecessary architectural changes.
+8. Do not implement Stage 3 yet. Do not add the overview strip or service/ICP counts.
+9. Do not change the Admin Panel or SendGrid functionality.
+10. Please first explain:
+    - which files need to change
+    - what you would change in each file
+    - why those changes are necessary
+    - whether any response-model or frontend changes are actually required
+11. Then provide the exact code changes I should make.
+
+Do not modify unrelated files or functionality.
+
+### Claude response / recommendation
+Claude recommended changing only `backend/services/llm_service.py`, specifically the `SYSTEM_PROMPT`. It determined that no changes were required to the Firecrawl service, API response model, frontend, or SendGrid functionality.
+
+The updated prompt asks Gemini to cover what the company does, services, industry, location, buyer role, and buyer segment. It also instructs Gemini not to invent buyer information and to state when buyer role or buyer segment cannot be confidently determined from the provided content.
+
+Claude also recommended increasing the summary length guidance from approximately 3–5 sentences to approximately 5–7 sentences so the additional buyer information can be included clearly.
+
+### Decision
+**Accepted.**
+
+### Changes actually made
+- Updated only `backend/services/llm_service.py`.
+- Updated `SYSTEM_PROMPT` to include buyer role and buyer segment.
+- Added instructions to avoid guessing buyer information when it cannot be determined from the crawled content.
+- Changed the suggested summary length from approximately 3–5 sentences to approximately 5–7 sentences.
+- No changes were made to Firecrawl integration, API response models, frontend rendering, Admin Panel, or SendGrid functionality.
+
+### Reason for decision
+I accepted Claude's recommendation because the Stage 2 requirement is primarily a prompt change. The existing API already returns the summary as a text field and the frontend already displays that field, so additional schema or UI changes were unnecessary. Keeping the change limited to the AI prompt reduced the risk of breaking the working Stage 1 and SendGrid functionality.
+
+### Verification / testing
+1. Tested with `https://www.firecrawl.dev`.
+   - AI-generated summary still included what the company does, services, industry, and location.
+   - Buyer role was identified.
+   - Buyer segment was identified.
+   - The model stated that the company location was not mentioned rather than inventing a location.
+   - Summary was displayed successfully in the frontend.
+
+2. Tested with `https://example.com` to verify insufficient-content handling.
+   - The model correctly recognized that the content was insufficient to summarize a company.
+   - It did not invent a company, buyer role, or buyer segment.
+   - It explicitly stated that the required company and buyer information could not be determined from the provided content.
+
