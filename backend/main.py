@@ -1,3 +1,5 @@
+import re
+
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -8,6 +10,7 @@ from pydantic import BaseModel, field_validator
 
 from services.firecrawl_service import FirecrawlServiceError, crawl_company
 from services.llm_service import LLMServiceError, generate_company_summary
+from services.sendgrid_service import SendGridServiceError, send_invitation_email
 
 app = FastAPI()
 
@@ -35,6 +38,37 @@ class CompanySummaryRequest(BaseModel):
             raise ValueError("company must not be empty or whitespace-only")
         return value
 
+class InviteRequest(BaseModel):
+    name: str
+    email: str
+
+    @field_validator("name")
+    @classmethod
+    def name_must_be_valid(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("name must not be empty")
+        if value != value.strip():
+            raise ValueError("name must not start or end with whitespace")
+        if not re.match(r"^[A-Za-z\s]+$", value):
+            raise ValueError("name must contain letters and spaces only")
+        return value
+
+    @field_validator("email")
+    @classmethod
+    def email_must_be_valid(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("email must not be empty")
+        if value != value.strip():
+            raise ValueError("email must not start or end with whitespace")
+        if not re.match(r"^[^\s@]+@[^\s@]+\.[^\s@]+$", value):
+            raise ValueError("email must be a valid email address")
+        return value
+
+class InviteResponse(BaseModel):
+    name: str
+    email: str
+    status: str
+    message: str
 
 class CompanySummaryResponse(BaseModel):
     company: str
@@ -64,4 +98,18 @@ def get_company_summary(request: CompanySummaryRequest):
         message="Company summary generated successfully.",
         crawled_content=preview,
         summary=summary,
+    )
+
+@app.post("/api/admin/invite", response_model=InviteResponse)
+def invite_user(request: InviteRequest):
+    try:
+        send_invitation_email(request.name, request.email)
+    except SendGridServiceError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
+    return InviteResponse(
+        name=request.name,
+        email=request.email,
+        status="sent",
+        message="Invitation email sent successfully.",
     )

@@ -15,6 +15,7 @@ function Card({ title, expanded, onClick, children }) {
 function AdminPanel() {
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
+  const [apiError, setApiError] = useState('')
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
 
@@ -43,16 +44,44 @@ function AdminPanel() {
     return newErrors
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
+
     const newErrors = validate()
     setErrors(newErrors)
     setSubmitted(false)
+    setApiError('')
 
-    if (Object.keys(newErrors).length === 0) {
+    if (Object.keys(newErrors).length > 0) {
+      return
+    }
+
+    try {
+      const response = await fetch('http://localhost:8000/api/admin/invite', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ name, email }),
+      })
+
+      const data = await response.json()
+
+      if (!response.ok) {
+        setApiError(
+          data.detail ||
+          'Something went wrong while sending the invitation. Please try again.'
+        )
+        return
+      }
+
       setSubmitted(true)
       setName('')
       setEmail('')
+    } catch (err) {
+      setApiError(
+        'Unable to reach the server. Please check that the backend is running.'
+      )
     }
   }
 
@@ -82,7 +111,11 @@ function AdminPanel() {
 
       <button type="submit">Send</button>
 
-      {submitted && <p className="success">User added (locally only — no email sent).</p>}
+      {apiError && <p className="error">{apiError}</p>}
+
+      {submitted && (
+        <p className="success">Invitation email sent successfully.</p>
+      )}
     </form>
   )
 }

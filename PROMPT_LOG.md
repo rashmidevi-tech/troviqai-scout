@@ -1378,3 +1378,116 @@ I accepted the implementation because it solves the Stage 1 frontend requirement
 Verification completed successfully.
 
 Commit : Completed.
+
+## Prompt #10 — Implement SendGrid invitation email
+
+### Prompt sent to Claude
+
+I have completed the current TroviqAI Scout mini-feature up to the AI company summary.
+
+I now want to implement the Admin Panel invitation email requirement using SendGrid.
+
+My current application has:
+- React + Vite frontend
+- FastAPI backend
+- Admin/User role selection
+- Admin Panel with an Add User form containing user name and email
+- The current Send action is local/frontend-only
+- Firecrawl integration already exists for the Workspace company lookup
+- Gemini is already used for AI company summaries
+- Environment variables are already used for API keys
+- backend/.env is ignored by Git
+
+Requirement:
+When an Admin enters a user's name and email and clicks Send, the frontend should call the FastAPI backend, and the backend should send an invitation email using SendGrid.
+
+Please first inspect the existing Admin Panel and backend structure and explain the minimum changes needed before modifying anything.
+
+Implementation requirements:
+1. Keep the existing Admin Panel UI and validation unless a small change is required for the SendGrid flow.
+2. Add a dedicated backend endpoint for sending the invitation email.
+3. The endpoint should receive the user's name and email using a proper Pydantic request model.
+4. Create a small dedicated SendGrid service module rather than putting SendGrid logic directly inside the FastAPI route.
+5. Read SENDGRID_API_KEY from the backend environment. Never hardcode the API key.
+6. Do not expose the SendGrid API key to React or return it in any API response.
+7. Add SENDGRID_API_KEY to backend/.env.example as an empty placeholder only.
+8. Add the required SendGrid Python dependency to backend/requirements.txt.
+9. Use a simple professional invitation email. It can contain:
+   - a greeting using the user's name
+   - a short message saying they have been invited to the TroviqAI Scout workspace
+   - a simple call-to-action/message indicating they can access the workspace
+10. Do not implement real authentication, password creation, user persistence, database storage, or invitation-token generation because those are outside the current requirement.
+11. Handle missing API key and SendGrid/API failures gracefully with useful backend error messages.
+12. Update the React Admin Panel so the Send button calls the backend endpoint and displays a clear success or error message.
+13. Do not modify the existing Firecrawl or Gemini company-summary functionality.
+14. Do not implement Stage 2 or Stage 3 yet.
+15. Do not make unrelated UI or architectural changes.
+16. Do not modify PROMPT_LOG.md; I will update the prompt log myself.
+17. Do not commit or push Git changes. I will handle the Git commit separately.
+
+After implementation, explain:
+- which files were changed
+- how React → FastAPI → SendGrid works
+- where the SendGrid API key is read from
+- how errors are handled
+- how I can test the invitation email safely without exposing the API key
+
+Please keep the implementation simple and appropriate for this case study.
+
+### Claude response / recommendation
+
+Claude recommended implementing the SendGrid integration with:
+- a dedicated `backend/services/sendgrid_service.py`
+- a new FastAPI `POST /api/admin/invite` endpoint
+- `InviteRequest` and `InviteResponse` Pydantic models
+- SendGrid configuration through environment variables
+- the `sendgrid` Python dependency
+- frontend API/error handling in `AdminPanel`
+
+Claude also recommended adding `SENDGRID_FROM_EMAIL` because SendGrid requires a verified sender identity in addition to the API key.
+
+### Decision
+
+Accepted.
+
+I accepted the approach because it satisfies the case-study requirement while keeping the SendGrid logic separated from the FastAPI route and keeping the API key on the backend.
+
+### Changes actually made
+
+- Created `backend/services/sendgrid_service.py`.
+- Added SendGrid client creation using `SENDGRID_API_KEY`.
+- Added verified sender configuration using `SENDGRID_FROM_EMAIL`.
+- Added `InviteRequest` with backend name and email validation.
+- Added `InviteResponse`.
+- Added `POST /api/admin/invite` to `backend/main.py`.
+- Added SendGrid error handling and mapped service failures to HTTP 502.
+- Added `sendgrid` to `backend/requirements.txt`.
+- Added `SENDGRID_API_KEY=` and `SENDGRID_FROM_EMAIL=` to `backend/.env.example`.
+- Updated the React `AdminPanel` so the Send button calls the backend instead of only updating local state.
+- Added frontend API error handling and invitation success messaging.
+- Kept the existing Firecrawl, Gemini, Workspace, role-selection, and existing validation functionality unchanged.
+- Kept the actual SendGrid API key only in my local `backend/.env`.
+
+### Reason for decision
+
+The case study requires the Admin Panel Send action to send an invitation email through SendGrid. I wanted the implementation to be simple, separated into a dedicated service, and secure by keeping the API key on the backend.
+
+### Verification / Testing
+
+- Installed the SendGrid dependency successfully using:
+  `python -m pip install -r requirements.txt`
+- Created a SendGrid sender identity.
+- Verified the sender identity.
+- Created a SendGrid API key.
+- Added the SendGrid configuration to my local `.env`.
+- Restarted the FastAPI backend successfully.
+- Initial SendGrid test returned HTTP 403.
+- Investigated the SendGrid failure and performed another test after checking the SendGrid configuration.
+- Final request returned:
+  `POST /api/admin/invite HTTP/1.1" 200 OK`
+- Successfully received the invitation email in my test inbox.
+- Confirmed the React → FastAPI → SendGrid → email flow works end-to-end.
+- Confirmed the SendGrid API key was not exposed to the React frontend or API response.
+- Temporarily added backend debugging output while investigating the 403 error and removed the temporary debugging code after the issue was resolved.
+- Ran `git diff --check`; no whitespace errors were reported. The LF/CRLF message for `frontend/src/App.jsx` was only a Windows line-ending warning.
+
