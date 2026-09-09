@@ -1569,3 +1569,109 @@ I accepted Claude's recommendation because the Stage 2 requirement is primarily 
    - It did not invent a company, buyer role, or buyer segment.
    - It explicitly stated that the required company and buyer information could not be determined from the provided content.
 
+## Prompt #12 — Stage 3: Overview Strip with Service and Buyer ICP Counts
+
+### Prompt sent to Claude
+I have completed and tested Stage 1 and Stage 2 of my TroviqAI Scout case study.
+
+Current functionality:
+- The user enters a company name or company URL.
+- FastAPI uses Firecrawl to crawl/search the company.
+- The crawled content is passed to Gemini.
+- Gemini generates a factual company summary.
+- Stage 2 updated the Gemini prompt so the summary also identifies the buyer role and buyer segment.
+- The frontend displays the AI-generated summary and crawled content preview.
+- Admin Panel and SendGrid invitation functionality are already implemented and tested.
+- Stage 1 and Stage 2 are committed and pushed to GitHub.
+
+Now I want to implement ONLY Stage 3 from the case-study requirement:
+
+"Add an overview strip above the summary showing the number of services and the number of buyer ICPs."
+
+Please inspect the existing implementation and propose the smallest clean change needed to support this requirement.
+
+Requirements:
+1. Add an overview strip above the AI-generated company summary.
+2. The overview strip should show:
+   - Number of services
+   - Number of buyer ICPs
+3. The counts should be derived from the same company information already available to the application. Do not introduce a second company-crawling flow.
+4. The buyer ICP count should represent the number of distinct buyer roles/segments identified by the AI output.
+5. Do not break the existing Stage 1 or Stage 2 functionality.
+6. Do not change the Admin Panel or SendGrid functionality.
+7. Do not introduce unnecessary architecture or dependencies.
+8. Please consider whether the existing AI output should be changed from unstructured text to structured data so the frontend can reliably display the counts.
+9. If structured output is recommended, explain exactly why it is needed and what the smallest safe schema change would be.
+10. Please first explain:
+    - which files need to change
+    - what you would change in each file
+    - why the changes are necessary
+    - how the service count and buyer ICP count would be calculated
+    - whether the Gemini prompt, API response model, backend service, and frontend need changes
+11. Then provide the exact code changes I should make.
+
+Do not implement anything from Stage 4 or add unrelated functionality.
+
+### Claude response / recommendation
+Claude recommended changing the Gemini output from an unstructured summary string to a structured response containing:
+- `summary`
+- `services`
+- `buyer_icps`
+
+It recommended using a Pydantic model for the structured Gemini response and calculating the counts in Python using the lengths of the two lists. It also recommended extending the API response with `service_count` and `buyer_icp_count`, then displaying those values in a new overview strip above the summary.
+
+Claude recommended keeping Firecrawl, Admin Panel, and SendGrid unchanged.
+
+### Decision
+**Accepted.**
+
+### Changes actually made
+- Updated `backend/services/llm_service.py`:
+  - Added `CompanySummaryOutput` with `summary`, `services`, and `buyer_icps`.
+  - Updated the Gemini system prompt to request structured company information.
+  - Added Gemini structured JSON response configuration using the Pydantic JSON schema.
+  - Added JSON parsing and Pydantic validation.
+  - Added `CompanySummaryResult` containing the summary and the two counts.
+  - Calculated `service_count` using `len(parsed.services)`.
+  - Calculated `buyer_icp_count` using `len(parsed.buyer_icps)`.
+
+- Updated `backend/main.py`:
+  - Added `service_count` and `buyer_icp_count` to `CompanySummaryResponse`.
+  - Updated the company summary route to return the counts from `CompanySummaryResult`.
+
+- Updated `frontend/src/App.jsx`:
+  - Added an overview strip above the AI-generated summary.
+  - Displayed `Services: {result.service_count}`.
+  - Displayed `Buyer ICPs: {result.buyer_icp_count}`.
+
+- Updated `frontend/src/App.css`:
+  - Added styling for the overview strip.
+
+- No changes were made to Firecrawl, Admin Panel, or SendGrid functionality.
+
+### Reason for decision
+I accepted the structured-output approach because Stage 3 requires reliable numeric counts. Counting services or buyer ICPs by parsing the prose summary would be fragile because the wording and formatting could vary. Returning explicit lists from Gemini allows the backend to count the items deterministically while keeping the existing summary available to the user.
+
+### Verification / testing
+
+1. Tested with:
+   `https://www.firecrawl.dev`
+
+   Result:
+   - Services: 6
+   - Buyer ICPs: 2
+   - AI-generated summary successfully displayed.
+   - Summary continued to include company information and buyer role/segment.
+   - Crawled content preview continued to display.
+
+2. Tested with:
+   `https://example.com`
+
+   Result:
+   - Services: 0
+   - Buyer ICPs: 0
+   - The model correctly identified that the content was insufficient to determine company services, industry, location, buyer role, or buyer segment.
+   - No unsupported buyer information was invented.
+
+3. Confirmed the overview strip appears above the AI-generated summary.
+

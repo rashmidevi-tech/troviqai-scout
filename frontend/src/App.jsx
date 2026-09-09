@@ -184,6 +184,11 @@ function WorkspacePanel() {
         <div className="success">
           <p>Company: {result.company} — {result.message}</p>
 
+          <div className="overview-strip">
+            <span>Services: {result.service_count}</span>
+            <span>Buyer ICPs: {result.buyer_icp_count}</span>
+          </div>
+
           {result.summary && result.summary.trim().length > 0 && (
             <div>
               <p><strong>AI-generated summary:</strong></p>

@@ -76,6 +76,8 @@ class CompanySummaryResponse(BaseModel):
     message: str
     crawled_content: str
     summary: str
+    service_count: int
+    buyer_icp_count: int
 
 
 @app.post("/api/company/summary", response_model=CompanySummaryResponse)
@@ -86,7 +88,7 @@ def get_company_summary(request: CompanySummaryRequest):
         raise HTTPException(status_code=502, detail=str(exc))
 
     try:
-        summary = generate_company_summary(request.company, content)
+        result = generate_company_summary(request.company, content)
     except LLMServiceError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
@@ -97,7 +99,9 @@ def get_company_summary(request: CompanySummaryRequest):
         status="summarized",
         message="Company summary generated successfully.",
         crawled_content=preview,
-        summary=summary,
+        summary=result.summary,
+        service_count=result.service_count,
+        buyer_icp_count=result.buyer_icp_count,
     )
 
 @app.post("/api/admin/invite", response_model=InviteResponse)
