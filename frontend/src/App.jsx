@@ -125,6 +125,7 @@ function WorkspacePanel() {
   const [error, setError] = useState('')
   const [apiError, setApiError] = useState('')
   const [result, setResult] = useState(null)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -139,6 +140,7 @@ function WorkspacePanel() {
     setError('')
     setApiError('')
     setResult(null)
+    setIsSubmitting(true)
 
     try {
       const response = await fetch('http://localhost:8000/api/company/summary', {
@@ -160,6 +162,8 @@ function WorkspacePanel() {
       setResult(data)
     } catch (err) {
       setApiError('Unable to reach the server. Please check that the backend is running.')
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
@@ -176,7 +180,9 @@ function WorkspacePanel() {
         {error && <p className="error">{error}</p>}
       </div>
 
-      <button type="submit">Start</button>
+      <button type="submit" disabled={isSubmitting}>
+        Generate Summary
+      </button>
 
       {apiError && <p className="error">{apiError}</p>}
 

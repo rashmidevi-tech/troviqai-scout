@@ -1675,3 +1675,46 @@ I accepted the structured-output approach because Stage 3 requires reliable nume
 
 3. Confirmed the overview strip appears above the AI-generated summary.
 
+## Prompt #13 — Prevent duplicate company-summary submissions
+
+**Prompt sent to Claude:**
+I have completed and tested all required features of my TroviqAI Scout case study, including the Admin Panel, SendGrid invitation, Stage 1 company summary, Stage 2 buyer role/segment, and Stage 3 service/buyer ICP overview.
+
+During final end-to-end testing, I noticed that the company-summary request can take around 30 seconds because it calls Firecrawl and Gemini. During that time, the "Generate Summary" button remains clickable, so I can accidentally submit the same request multiple times.
+
+I want to make ONLY this small UX improvement:
+
+- Add a boolean submitting/loading state to the Workspace company-summary form.
+- Disable the "Generate Summary" button while the request is in progress.
+- Keep the existing button text exactly as it is. Do not change it to "Generating..." or any other text.
+- Re-enable the button after the API request completes, whether the request succeeds, returns an error, or fails due to a network error.
+- Validation errors before the API call must not leave the button disabled.
+- Use the existing HTML `disabled` attribute.
+- Do not add any new dependency.
+- Prevent duplicate submissions while the first request is still in progress.
+- Do not modify the backend, Firecrawl integration, Gemini integration, API response, Admin Panel, SendGrid, or Stage 3 logic.
+- Do not add CSS or unrelated improvements.
+
+Please inspect the existing WorkspacePanel implementation and explain the smallest clean change required.
+
+**Claude's recommendation:**
+Claude recommended changing only `frontend/src/App.jsx` by adding an `isSubmitting` state, setting it to `true` after validation and before the API request, resetting it to `false` inside a `finally` block, and using `disabled={isSubmitting}` on the existing submit button.
+
+**Decision:**
+Accepted with minor edit — I kept the existing `Generate Summary` button text instead of changing the text to `Generating...`.
+
+**Changes made:**
+- Added `isSubmitting` state in `WorkspacePanel`.
+- Set `isSubmitting` to `true` before the API request.
+- Added a `finally` block to reset `isSubmitting` to `false`.
+- Added `disabled={isSubmitting}` to the `Generate Summary` button.
+- No backend or Stage 1/2/3 functionality was changed.
+
+**Reason:**
+To prevent accidental duplicate company-summary submissions while the Firecrawl/Gemini request is processing.
+
+**Verification:**
+- `npm run build` passed successfully.
+- Verified that the existing Gemini 502 issue was caused by the Gemini free-tier quota returning HTTP 429, not by Prompt #13.
+- Prompt #13 was reverted during diagnosis and the same Gemini quota issue still occurred, confirming it was unrelated.
+- The temporary diagnostic logging used to identify the Gemini error was removed.
