@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, field_validator
 
 from services.firecrawl_service import FirecrawlServiceError, crawl_company
+from services.llm_service import LLMServiceError, generate_company_summary
 
 app = FastAPI()
 
@@ -40,6 +41,7 @@ class CompanySummaryResponse(BaseModel):
     status: str
     message: str
     crawled_content: str
+    summary: str
 
 
 @app.post("/api/company/summary", response_model=CompanySummaryResponse)
@@ -49,12 +51,17 @@ def get_company_summary(request: CompanySummaryRequest):
     except FirecrawlServiceError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
-    # Return a manageable portion of the crawled content for now.
+    try:
+        summary = generate_company_summary(request.company, content)
+    except LLMServiceError as exc:
+        raise HTTPException(status_code=502, detail=str(exc))
+
     preview = content[:2000]
 
     return CompanySummaryResponse(
         company=request.company,
-        status="crawled",
-        message="Company crawled successfully. Summary generation is not implemented yet.",
+        status="summarized",
+        message="Company summary generated successfully.",
         crawled_content=preview,
+        summary=summary,
     )

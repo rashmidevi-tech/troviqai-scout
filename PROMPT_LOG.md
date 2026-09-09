@@ -819,3 +819,562 @@ The following tests were completed successfully:
 Prompt #7 implementation and testing are complete and accepted.
 
 The LLM/AI summary generation will be implemented in a later step.
+
+
+### Prompt #8 — LLM-Based Company Summary
+
+## Objective
+
+The next Stage 1 requirement was to extend the existing company crawling flow so that the crawled website content could be passed to an LLM and converted into an AI-generated company summary.
+
+The intended flow was:
+
+Company Name / URL
+        ↓
+FastAPI
+        ↓
+Firecrawl
+        ↓
+Crawled Website Content
+        ↓
+LLM
+        ↓
+AI-Generated Company Summary
+        ↓
+React UI
+
+The case study does not mandate a specific LLM provider or model.
+
+The implementation should keep the LLM-specific logic separate from the FastAPI route and should not expose API keys or secrets.
+
+---
+
+## Initial LLM Approach
+
+The coding assistant initially recommended using a separate:
+
+`backend/services/llm_service.py`
+
+The purpose of this service was to keep the LLM-related logic separate from the existing Firecrawl service.
+
+The proposed architecture was:
+
+- `main.py` would continue to orchestrate the company-summary request.
+- Firecrawl would remain responsible for crawling/searching the company website.
+- `llm_service.py` would be responsible for generating the AI summary.
+- The crawled website content would be passed to the LLM.
+- The generated summary would be returned through the API.
+- The existing crawled content could remain available for verification.
+- The LLM API key would remain in the backend environment.
+- Provider-specific errors would not be exposed directly to the frontend.
+
+The initial provider recommended by the coding assistant was Anthropic.
+
+---
+
+## Anthropic Implementation
+
+The Anthropic implementation was created using a dedicated LLM service.
+
+The implementation included:
+
+- Anthropic API key configuration through the backend environment.
+- A separate LLM service.
+- A company-summary generation function.
+- Validation for missing crawled content.
+- A limit on the amount of website content sent to the LLM.
+- A prompt instructing the LLM to generate a concise and factual company summary.
+- Generic error handling so that provider-specific errors and secrets would not be exposed to the frontend.
+
+---
+
+## Testing — Anthropic
+
+The backend was tested with the company-summary endpoint.
+
+The Firecrawl portion successfully retrieved the website content.
+
+However, the Anthropic API request failed because the Anthropic account did not have available credits.
+
+The returned error indicated that the credit balance was too low to access the Anthropic API.
+
+Therefore, continuing with Anthropic would require adding paid credits.
+
+---
+
+## Decision — Do Not Use Paid Anthropic Credits
+
+The project should not require spending money on an LLM API.
+
+Because the Anthropic implementation required available account credits, the decision was made not to continue with Anthropic.
+
+A no-cost option suitable for this case study was selected instead.
+
+Google Gemini was selected as the replacement.
+
+---
+
+## Gemini Migration
+
+The LLM implementation was migrated from Anthropic to Google Gemini.
+
+The official Python SDK being used is `google-genai`.
+
+The backend environment variable was changed to:
+
+`GEMINI_API_KEY`
+
+The environment example was updated to contain the required variable without a real secret.
+
+The actual Gemini API key remains only in the local backend `.env` file and is not committed to Git.
+
+The Anthropic dependency was removed from `backend/requirements.txt`.
+
+The Google Gemini SDK dependency was added.
+
+The relevant backend dependencies are now:
+
+- FastAPI
+- Uvicorn
+- Firecrawl
+- python-dotenv
+- google-genai
+
+---
+
+## Gemini Initial Implementation
+
+A dedicated:
+
+`backend/services/llm_service.py`
+
+was used for Gemini communication.
+
+The service was responsible for:
+
+1. Reading the Gemini API key from the environment.
+2. Creating the Gemini client.
+3. Validating that crawled content exists.
+4. Limiting the amount of website content sent to the LLM.
+5. Providing instructions for generating a concise and factual company summary.
+6. Calling Gemini.
+7. Returning the generated summary.
+8. Converting LLM failures into a generic `LLMServiceError`.
+9. Validating that the LLM returned a non-empty response.
+
+The initial Gemini model used was:
+
+`gemini-2.5-flash`
+
+The initial implementation used the Gemini content-generation API.
+
+---
+
+## Testing — Gemini Initial Implementation
+
+The backend was tested using the company-summary endpoint with:
+
+`https://www.firecrawl.dev`
+
+The Firecrawl portion successfully retrieved the website content.
+
+However, the Gemini request failed.
+
+The diagnostic error indicated that `gemini-2.5-flash` was no longer available to new users and recommended using a newer Gemini model and the Interactions API.
+
+Therefore, the Gemini implementation needed to be updated.
+
+---
+
+## Gemini Model and API Migration
+
+The coding assistant was instructed to update only:
+
+`backend/services/llm_service.py`
+
+The requested changes were:
+
+- Change the model from `gemini-2.5-flash` to `gemini-3.6-flash`.
+- Replace the previous Gemini content-generation call with `client.interactions.create(...)`.
+- Continue using the already-installed `google-genai` SDK.
+- Keep the existing `generate_company_summary(company: str, crawled_content: str) -> str` function signature.
+- Preserve `LLMServiceError`.
+- Preserve `GEMINI_API_KEY` handling.
+- Preserve lazy client creation.
+- Preserve empty-content validation.
+- Preserve the 8,000-character input limit.
+- Preserve generic secret-free error handling.
+- Preserve empty-response validation.
+- Preserve the existing company-summary instructions.
+- Use the appropriate Interactions API response text accessor.
+- Do not modify unrelated project files.
+- Do not install additional dependencies.
+- Do not commit at this stage.
+
+The coding assistant updated the LLM service accordingly.
+
+The Gemini response was accessed through the Interactions API response text.
+
+---
+
+## Testing — Gemini Interactions API
+
+The updated backend was tested again using:
+
+`POST /api/company/summary`
+
+with:
+
+`https://www.firecrawl.dev`
+
+The Firecrawl step succeeded.
+
+The Gemini Interactions API call also succeeded.
+
+This confirmed that the new Gemini model and API usage were working.
+
+However, the returned company summary was unexpectedly truncated.
+
+The returned summary was only:
+
+`Firecrawl provides open-source web data infrastructure and an API designed to search,`
+
+This was not the expected 3–5 sentence summary.
+
+Therefore, the issue was investigated before making another change.
+
+---
+
+## Investigation — Truncated Gemini Response
+
+The coding assistant was asked to analyze the truncated response without changing any files.
+
+The investigation specifically considered:
+
+1. The likely reason for the partial response.
+2. Whether `interaction.output_text` was the correct response accessor.
+3. Whether the existing output-token configuration was appropriate.
+4. Whether there was an issue with the Gemini model or Interactions API usage.
+5. What exact change should be made, if any.
+
+The coding assistant determined that the Gemini request itself was working and that `interaction.output_text` was the appropriate accessor.
+
+The recommended fix was to increase the generation output budget and use a low thinking level.
+
+The recommended generation configuration was:
+
+- `max_output_tokens`: 2000
+- `thinking_level`: low
+
+No change was made until approval was provided.
+
+---
+
+## Approved Generation Configuration Change
+
+The coding assistant was instructed to change only the generation configuration in:
+
+`backend/services/llm_service.py`
+
+The previous configuration limited the generated output to 400 tokens.
+
+It was changed to allow up to 2,000 output tokens and use a low thinking level.
+
+No other application logic was changed.
+
+No other project files were modified as part of this specific fix.
+
+No dependencies were installed.
+
+No commit was made at this stage.
+
+---
+
+## Final Testing
+
+The complete backend flow was tested again using:
+
+`POST /api/company/summary`
+
+with:
+
+`https://www.firecrawl.dev`
+
+The request successfully completed the complete flow:
+
+Company URL
+        ↓
+FastAPI
+        ↓
+Firecrawl
+        ↓
+Crawled Website Content
+        ↓
+Gemini
+        ↓
+AI-Generated Company Summary
+
+The API response returned:
+
+`status: summarized`
+
+and:
+
+`Company summary generated successfully.`
+
+The response also contained the crawled content preview.
+
+Most importantly, the `summary` field now contained a complete AI-generated company summary instead of the previously truncated response.
+
+The final summary was approximately four sentences and described Firecrawl based on the crawled website content.
+
+---
+
+## Final Verification
+
+The following were verified successfully:
+
+- Firecrawl successfully retrieves company website content.
+- The crawled content is passed to the LLM.
+- Gemini API communication works.
+- The Gemini Interactions API works.
+- The selected Gemini model works.
+- `interaction.output_text` successfully retrieves the generated response.
+- The truncated-summary issue was resolved.
+- The LLM generates a complete company summary.
+- Empty crawled content is validated.
+- The website content sent to the LLM is limited to 8,000 characters.
+- LLM failures are converted into generic application errors.
+- Empty LLM responses are handled.
+- The Gemini API key is read from the backend environment.
+- The real API key is not stored in `.env.example`.
+- The real API key is not exposed in the prompt log.
+- Existing Firecrawl functionality remains intact.
+- Existing company URL and company-name support remains intact.
+- No SendGrid functionality was added.
+- No database functionality was added.
+- No authentication functionality was added.
+- No Stage 2 functionality was added.
+- No Stage 3 functionality was added.
+
+---
+
+## Current Status
+
+Prompt #8 backend implementation and verification are complete.
+
+The Stage 1 backend now supports:
+
+Company Name / URL
+        ↓
+Firecrawl
+        ↓
+Crawled Website Content
+        ↓
+Gemini
+        ↓
+AI-Generated Company Summary
+
+The remaining Stage 1 work is to update the React frontend so that the generated `summary` returned by the backend is displayed in the Workspace Panel.
+
+That React change will be handled in the next prompt and is not part of Prompt #8.
+
+---
+
+## Decision
+
+Prompt #8 implementation and backend verification are complete and accepted.
+
+The next step is to integrate the returned AI-generated company summary into the React UI.
+
+## Prompt #9 — Display AI-Generated Company Summary in React Workspace Panel
+
+### Prompt Sent to Claude
+
+I have completed the backend LLM integration for Stage 1.
+
+My current backend flow is:
+
+Company Name / URL
+↓
+FastAPI
+↓
+Firecrawl
+↓
+Crawled Website Content
+↓
+Gemini
+↓
+AI-generated company summary
+
+The backend endpoint `POST /api/company/summary` is now successfully returning a `summary` field along with the existing response data.
+
+I now want to complete the React side of this Stage 1 feature by displaying the AI-generated company summary in the existing Workspace Panel.
+
+Before making any changes, inspect my current React implementation and understand how the Workspace Panel currently sends the company name/URL to the backend and how it displays the existing crawled content.
+
+Requirements:
+
+1. Update only the React/frontend files that are actually necessary for displaying the backend `summary`.
+2. Reuse the existing company-summary API call and response handling where possible.
+3. When the backend returns a successful response containing `summary`, display that summary clearly in the existing Workspace Panel.
+4. Keep the existing crawled-content display working.
+5. Keep the existing loading state and error handling working.
+6. If the backend returns an error through the existing `detail` field, continue displaying that error to the user.
+7. Do not redesign the Workspace Panel.
+8. Do not introduce a new UI library or dependency.
+9. Do not modify the FastAPI backend.
+10. Do not modify the existing backend integration files or environment files.
+11. Do not add authentication, database, SendGrid, Stage 2, or Stage 3 functionality.
+12. Do not change the existing Admin/User role behavior or workspace isolation.
+13. Keep the implementation simple and consistent with the existing React code.
+14. Handle the case where `summary` is missing or empty gracefully rather than causing a frontend error.
+15. Do not install any dependencies.
+16. Do not modify `PROMPT_LOG.md`.
+17. Do not commit anything yet.
+
+After making the changes:
+
+1. Show me which React files you changed.
+2. Explain what you changed in simple terms.
+3. Explain how the `summary` value flows from the backend response into the React UI.
+4. Show the relevant final code sections.
+5. Tell me exactly how I should test this manually.
+
+Do not make any unrelated changes.
+
+### Claude's Recommendation
+
+Claude proposed displaying the backend `summary` value in the existing Workspace Panel result area while keeping the existing API call, response handling, crawled-content display, and error handling unchanged.
+
+The important part of the recommendation was to reuse the existing `result` state because the backend response was already being stored there. Therefore, a separate API call or separate state was not necessary.
+
+Claude could not directly modify my repository because the repository was not available to Claude. I therefore verified the actual React implementation separately before making the change.
+
+### My Reasoning / Decision
+
+I accepted the recommendation because the existing frontend already receives the complete backend response and stores it in `result`.
+
+The backend already returns the `summary` field, so the frontend only needed to render `result.summary`.
+
+I intentionally did not introduce:
+- another API call
+- another piece of state
+- a new dependency
+- backend changes
+- authentication
+- database functionality
+- Stage 2 or Stage 3 functionality
+- a UI redesign
+
+I also kept the existing crawled website content visible because it is useful for verifying what information was provided to the AI summary generator.
+
+### Implementation Actually Made
+
+I manually updated the existing React Workspace Panel to display the AI-generated company summary above the crawled-content preview.
+
+The summary is displayed only when `result.summary` exists and contains non-empty content. This prevents the frontend from displaying an empty summary section or causing an error if the backend response does not contain a usable summary.
+
+The existing company name, success message, crawled-content preview, API error handling, validation, Admin/User role behavior, and workspace isolation were left unchanged.
+
+### Why This Implementation Makes Sense
+
+The data flow is now:
+
+Company name / URL entered by me
+↓
+React sends the existing API request
+↓
+FastAPI processes the request
+↓
+Firecrawl retrieves website information
+↓
+Gemini generates the company summary
+↓
+Backend returns `summary`
+↓
+React stores the response in `result`
+↓
+React displays `result.summary`
+↓
+React continues displaying the crawled content below it
+
+This keeps the implementation simple because the frontend does not need to understand how Gemini works. It only needs to display the `summary` returned by the backend.
+
+### Testing / Verification
+
+#### Test 1 — AI-generated summary displayed
+Status: PASSED
+
+I submitted a valid company URL through the Workspace Panel.
+
+The backend successfully returned the AI-generated summary, and the React UI displayed the summary above the crawled website content.
+
+I verified this visually in the browser.
+
+#### Test 2 — Empty input validation
+Status: PASSED
+
+I submitted the form without entering a company name or URL.
+
+The existing validation message was displayed:
+
+"Company name or URL is required."
+
+No unnecessary backend request was made.
+
+#### Test 3 — Backend unavailable
+Status: PASSED
+
+I tested the frontend while the backend server was unavailable.
+
+The existing frontend error handling displayed:
+
+"Unable to reach the server. Please check that the backend is running."
+
+#### Test 4 — Backend `detail` error handling
+Status: PASSED
+
+I temporarily removed the Gemini API key from the backend environment to simulate a backend configuration error.
+
+The backend returned an error through the existing `detail` field, and the frontend displayed the backend-provided error message correctly.
+
+I restored the Gemini API key after testing.
+
+#### Test 5 — Admin/User and Workspace behavior
+Status: PASSED
+
+I verified that the existing Admin/User role behavior and workspace behavior continued to work correctly after the frontend change.
+
+No role or workspace isolation behavior was changed.
+
+#### Test 6 — Production build
+Status: PASSED
+
+I ran the frontend production build using:
+
+`npm run build`
+
+The Vite production build completed successfully without errors.
+
+### Final Verification
+
+Prompt #9 is complete.
+
+The AI-generated company summary is now displayed in the existing React Workspace Panel while the existing crawled-content preview and error handling continue to work.
+
+No backend files were changed for this prompt.
+
+No new dependencies were installed.
+
+No unrelated functionality was added.
+
+### Final Decision
+
+Decision: ACCEPTED
+
+I accepted the implementation because it solves the Stage 1 frontend requirement with a minimal change and reuses the existing API response and React state.
+
+Verification completed successfully.
+
+Commit : Completed.

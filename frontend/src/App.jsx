@@ -150,6 +150,14 @@ function WorkspacePanel() {
       {result && (
         <div className="success">
           <p>Company: {result.company} — {result.message}</p>
+
+          {result.summary && result.summary.trim().length > 0 && (
+            <div>
+              <p><strong>AI-generated summary:</strong></p>
+              <p>{result.summary}</p>
+            </div>
+          )}
+
           <p><strong>Crawled content preview:</strong></p>
           <pre className="crawled-content">{result.crawled_content}</pre>
         </div>
