@@ -1,14 +1,42 @@
+
 import { useState } from 'react'
 import './App.css'
 
-function Card({ title, expanded, onClick, children }) {
+function Brand() {
   return (
-    <div className={`card ${expanded ? 'card-expanded' : 'card-collapsed'}`}>
-      <div className="card-header" onClick={onClick}>
-        <h2>{title}</h2>
+    <header className="app-header">
+      <div className="brand">
+        <div className="brand-mark">✦</div>
+        <div>
+          <h2 className="brand-name">TroviqAI Scout</h2>
+          <p className="brand-caption">Company Intelligence Platform</p>
+        </div>
       </div>
+      <div className="header-badge">✦ AI Powered Workspace</div>
+    </header>
+  )
+}
+
+function Card({ title, subtitle, expanded, onClick, children, icon }) {
+  return (
+    <section className={`card ${expanded ? 'card-expanded' : 'card-collapsed'}`}>
+      <button
+        type="button"
+        className="card-header"
+        onClick={onClick}
+        aria-expanded={expanded}
+      >
+        <span className="card-title-group">
+          <span className="card-icon">{icon}</span>
+          <span>
+            <span className="card-title">{title}</span>
+            {subtitle && <span className="card-subtitle">{subtitle}</span>}
+          </span>
+        </span>
+        <span className="card-arrow">{expanded ? '−' : '+'}</span>
+      </button>
       {expanded && <div className="card-body">{children}</div>}
-    </div>
+    </section>
   )
 }
 
@@ -18,6 +46,7 @@ function AdminPanel() {
   const [apiError, setApiError] = useState('')
   const [errors, setErrors] = useState({})
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const namePattern = /^[A-Za-z\s]+$/
   const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -52,16 +81,14 @@ function AdminPanel() {
     setSubmitted(false)
     setApiError('')
 
-    if (Object.keys(newErrors).length > 0) {
-      return
-    }
+    if (Object.keys(newErrors).length > 0) return
+
+    setIsSubmitting(true)
 
     try {
       const response = await fetch('http://localhost:8000/api/admin/invite', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email }),
       })
 
@@ -82,41 +109,56 @@ function AdminPanel() {
       setApiError(
         'Unable to reach the server. Please check that the backend is running.'
       )
+    } finally {
+      setIsSubmitting(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
-      <div className="form-field">
-        <label htmlFor="name">Name</label>
-        <input
-          id="name"
-          type="text"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-        {errors.name && <p className="error">{errors.name}</p>}
+    <div>
+      <div className="form-intro">
+        <h3>Invite a team member</h3>
+        <p>Add a new user to your TroviqAI Scout workspace.</p>
       </div>
 
-      <div className="form-field">
-        <label htmlFor="email">Email</label>
-        <input
-          id="email"
-          type="text"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-        />
-        {errors.email && <p className="error">{errors.email}</p>}
-      </div>
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="form-field">
+          <label htmlFor="name">Full name</label>
+          <input
+            id="name"
+            type="text"
+            placeholder="Enter full name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          {errors.name && <p className="error">{errors.name}</p>}
+        </div>
 
-      <button type="submit">Send</button>
+        <div className="form-field">
+          <label htmlFor="email">Email address</label>
+          <input
+            id="email"
+            type="email"
+            placeholder="name@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          {errors.email && <p className="error">{errors.email}</p>}
+        </div>
 
-      {apiError && <p className="error">{apiError}</p>}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? 'Sending invitation...' : '✉ Send invitation'}
+        </button>
 
-      {submitted && (
-        <p className="success">Invitation email sent successfully.</p>
-      )}
-    </form>
+        {apiError && <p className="error">{apiError}</p>}
+
+        {submitted && (
+          <p className="success-message">
+            ✓ Invitation email sent successfully.
+          </p>
+        )}
+      </form>
+    </div>
   )
 }
 
@@ -161,52 +203,92 @@ function WorkspacePanel() {
 
       setResult(data)
     } catch (err) {
-      setApiError('Unable to reach the server. Please check that the backend is running.')
+      setApiError(
+        'Unable to reach the server. Please check that the backend is running.'
+      )
     } finally {
       setIsSubmitting(false)
     }
   }
 
   return (
-    <form onSubmit={handleSubmit} noValidate>
-      <div className="form-field">
-        <label htmlFor="companyInput">Company name or URL</label>
-        <input
-          id="companyInput"
-          type="text"
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-        />
-        {error && <p className="error">{error}</p>}
+    <div>
+      <div className="form-intro">
+        <h3>Company research workspace</h3>
+        <p>
+          Discover company information, services and potential buyer profiles
+          using AI-powered research.
+        </p>
       </div>
 
-      <button type="submit" disabled={isSubmitting}>
-        Generate Summary
-      </button>
+      <form onSubmit={handleSubmit} noValidate>
+        <div className="form-field">
+          <label htmlFor="companyInput">Company name or website URL</label>
+          <input
+            id="companyInput"
+            type="text"
+            placeholder="e.g. https://www.example.com"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+          />
+          {error && <p className="error">{error}</p>}
+        </div>
 
-      {apiError && <p className="error">{apiError}</p>}
+        <button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? '✦ Researching company...' : '✦ Generate AI Summary'}
+        </button>
+
+        {isSubmitting && (
+          <p className="loading-message">
+            Crawling website and generating company insights. This may take a
+            little while...
+          </p>
+        )}
+
+        {apiError && <p className="error">{apiError}</p>}
+      </form>
 
       {result && (
-        <div className="success">
-          <p>Company: {result.company} — {result.message}</p>
+        <div className="result-panel">
+          <div className="result-heading">
+            <span className="result-icon">✓</span>
+            <div>
+              <h3>Research completed successfully</h3>
+              <p>{result.company}</p>
+            </div>
+          </div>
 
           <div className="overview-strip">
-            <span>Services: {result.service_count}</span>
-            <span>Buyer ICPs: {result.buyer_icp_count}</span>
+            <div className="metric-card">
+              <span className="metric-icon">▣</span>
+              <strong>{result.service_count}</strong>
+              <span>Services identified</span>
+            </div>
+
+            <div className="metric-card">
+              <span className="metric-icon">♙</span>
+              <strong>{result.buyer_icp_count}</strong>
+              <span>Buyer ICPs identified</span>
+            </div>
           </div>
 
           {result.summary && result.summary.trim().length > 0 && (
-            <div>
-              <p><strong>AI-generated summary:</strong></p>
+            <div className="summary-section">
+              <div className="summary-title">
+                <span>✦</span>
+                <h3>AI-generated company insights</h3>
+              </div>
               <p>{result.summary}</p>
             </div>
           )}
 
-          <p><strong>Crawled content preview:</strong></p>
-          <pre className="crawled-content">{result.crawled_content}</pre>
+          <details className="crawl-details">
+            <summary>View crawled website content</summary>
+            <pre className="crawled-content">{result.crawled_content}</pre>
+          </details>
         </div>
       )}
-    </form>
+    </div>
   )
 }
 
@@ -215,13 +297,33 @@ function App() {
   const [adminView, setAdminView] = useState(null)
   const [userWorkspaceExpanded, setUserWorkspaceExpanded] = useState(false)
 
+  function handleRoleChange(selectedRole) {
+    setRole(selectedRole)
+    setAdminView(null)
+    setUserWorkspaceExpanded(false)
+  }
+
   function toggleAdminView(view) {
     setAdminView((current) => (current === view ? null : view))
   }
 
   return (
-    <div className="app">
-      <h1>Role Selector</h1>
+    <main className="app">
+      <Brand />
+
+      <section className="hero">
+        <div className="hero-eyebrow">✦ Intelligent company research</div>
+        <h1>Discover companies.<br />Understand opportunities.</h1>
+        <p>
+          Transform company websites into meaningful business insights with
+          Firecrawl and Google Gemini.
+        </p>
+      </section>
+
+      <section className="section-heading">
+        <h2>Welcome to your workspace</h2>
+        <p>Select your role to access the available workspace features.</p>
+      </section>
 
       <div className="role-selector">
         <label>
@@ -230,53 +332,88 @@ function App() {
             name="role"
             value="Admin"
             checked={role === 'Admin'}
-            onChange={() => setRole('Admin')}
+            onChange={() => handleRoleChange('Admin')}
           />
-          Admin
+          <span>Admin</span>
         </label>
+
         <label>
           <input
             type="radio"
             name="role"
             value="User"
             checked={role === 'User'}
-            onChange={() => setRole('User')}
+            onChange={() => handleRoleChange('User')}
           />
-          User
+          <span>User</span>
         </label>
       </div>
 
-      {role === null && <p>Please select a role to continue.</p>}
-
-      {role === 'User' && (
-        <Card
-          title="Workspace Panel"
-          expanded={userWorkspaceExpanded}
-          onClick={() => setUserWorkspaceExpanded((prev) => !prev)}
-        >
-          <WorkspacePanel key={role} />
-        </Card>
+      {role === null && (
+        <div className="empty-state">
+          <div className="empty-state-icon">✦</div>
+          <h3>Your company intelligence starts here</h3>
+          <p>Select Admin or User above to continue.</p>
+        </div>
       )}
 
       {role === 'Admin' && (
-        <div className="panels">
-          <Card
-            title="Admin Panel"
-            expanded={adminView === 'Admin'}
-            onClick={() => toggleAdminView('Admin')}
-          >
-            <AdminPanel />
-          </Card>
-          <Card
-            title="Workspace Panel"
-            expanded={adminView === 'Workspace'}
-            onClick={() => toggleAdminView('Workspace')}
-          >
-            <WorkspacePanel key={role} />
-          </Card>
-        </div>
+        <>
+          <div className="section-heading">
+            <h2>Admin dashboard</h2>
+            <p>Manage workspace invitations and explore company intelligence.</p>
+          </div>
+
+          <div className="panels">
+            <Card
+              title="Team management"
+              subtitle="Invite and manage workspace users"
+              icon="♙"
+              expanded={adminView === 'Admin'}
+              onClick={() => toggleAdminView('Admin')}
+            >
+              <AdminPanel />
+            </Card>
+
+            <Card
+              title="AI research workspace"
+              subtitle="Generate company insights"
+              icon="✦"
+              expanded={adminView === 'Workspace'}
+              onClick={() => toggleAdminView('Workspace')}
+            >
+              <WorkspacePanel />
+            </Card>
+          </div>
+        </>
       )}
-    </div>
+
+      {role === 'User' && (
+        <>
+          <div className="section-heading">
+            <h2>Your research workspace</h2>
+            <p>Explore companies and generate AI-powered business insights.</p>
+          </div>
+
+          <div className="single-panel">
+            <Card
+              title="AI research workspace"
+              subtitle="Generate company insights"
+              icon="✦"
+              expanded={userWorkspaceExpanded}
+              onClick={() => setUserWorkspaceExpanded((prev) => !prev)}
+            >
+              <WorkspacePanel />
+            </Card>
+          </div>
+        </>
+      )}
+
+      <footer className="app-footer">
+        <span>✦ TroviqAI Scout</span>
+        <span>AI-powered company intelligence</span>
+      </footer>
+    </main>
   )
 }
 

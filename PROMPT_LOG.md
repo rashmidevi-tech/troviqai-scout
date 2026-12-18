@@ -1718,3 +1718,25 @@ To prevent accidental duplicate company-summary submissions while the Firecrawl/
 - Verified that the existing Gemini 502 issue was caused by the Gemini free-tier quota returning HTTP 429, not by Prompt #13.
 - Prompt #13 was reverted during diagnosis and the same Gemini quota issue still occurred, confirming it was unrelated.
 - The temporary diagnostic logging used to identify the Gemini error was removed.
+
+## Migration from SendGrid to Gmail SMTP
+
+### Reason for Change
+The SendGrid free trial expired, and API requests started returning HTTP 401 Unauthorized errors. To continue using email invitations without a paid subscription, Gmail SMTP was selected as an alternative.
+
+### Changes Implemented
+- Replaced the SendGrid email integration with Gmail SMTP.
+- Used Google's App Password authentication.
+- Updated the email service implementation.
+- Renamed `sendgrid_service.py` to `email_service.py`.
+- Updated imports and exception handling in `main.py`.
+- Removed the SendGrid dependency from `requirements.txt`.
+- Updated `.env.example` with Gmail SMTP configuration variables.
+
+### Verification
+- Backend restarted successfully after the migration.
+- Admin invitation email was successfully sent and received using Gmail SMTP.
+- Existing Firecrawl and Google Gemini integrations remained unchanged.
+
+### Decision
+Accepted Gmail SMTP as the free email delivery solution for TroviqAI Scout to avoid paid email service subscriptions.

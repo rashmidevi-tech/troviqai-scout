@@ -10,7 +10,7 @@ from pydantic import BaseModel, field_validator
 
 from services.firecrawl_service import FirecrawlServiceError, crawl_company
 from services.llm_service import LLMServiceError, generate_company_summary
-from services.sendgrid_service import SendGridServiceError, send_invitation_email
+from services.email_service import EmailServiceError, send_invitation_email
 
 app = FastAPI()
 
@@ -108,7 +108,7 @@ def get_company_summary(request: CompanySummaryRequest):
 def invite_user(request: InviteRequest):
     try:
         send_invitation_email(request.name, request.email)
-    except SendGridServiceError as exc:
+    except EmailServiceError as exc:
         raise HTTPException(status_code=502, detail=str(exc))
 
     return InviteResponse(

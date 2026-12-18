@@ -3,4 +3,3 @@ uvicorn[standard]
 firecrawl
 python-dotenv
 google-genai
-sendgrid
