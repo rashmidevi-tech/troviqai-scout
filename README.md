@@ -1,91 +1,115 @@
-# TroviqAI Scout – AI-Powered Company Intelligence Platform
+# ✦ TroviqAI Scout
 
-TroviqAI Scout is a role-based company intelligence platform that transforms company websites into meaningful business insights using web crawling and Generative AI.
+### AI-Powered Company Intelligence Platform
 
-The application allows users to research companies, identify their services, discover potential buyer profiles, and generate AI-powered company summaries.
+TroviqAI Scout is an AI-powered company research platform that transforms company websites into structured business insights.
 
-## Features
+The application combines web crawling and Generative AI to collect website information, generate company summaries, and present actionable insights through a role-based interface.
 
-### 1. Role-Based Access
+## 🚀 Application Preview
 
-The application provides two roles:
+### 1. Homepage
+![TroviqAI Scout Homepage](screenshots/01-homepage.png)
 
-- **Admin**
-  - Access the Team Management panel.
-  - Invite team members through email.
-  - Access the AI Research Workspace.
+### 2. Role Selection
+![Role Selection](screenshots/02-homepage.png)
 
-- **User**
-  - Access the AI Research Workspace only.
+### 3. Admin Dashboard
+![Admin Dashboard](screenshots/03-admin-dashboard.png)
 
-### 2. Team Management
+### 4. User Dashboard
+![User Dashboard](screenshots/04-user-dashboard.png)
 
-- Add team members using their name and email address.
-- Validate user inputs.
-- Send invitation emails using Gmail SMTP.
+### 5. Company Research
+![Company Research](screenshots/05-company-research.png)
 
-### 3. AI Research Workspace
+### 6. Research Results
+![Research Results](screenshots/06-research-result.png)
 
-- Enter a company name or website URL.
-- Crawl company websites using Firecrawl.
-- Generate company summaries using Google Gemini.
-- Identify company services.
-- Extract potential buyer Ideal Customer Profiles (ICPs).
-- Display research results and crawled website content.
+### 7. AI-Generated Insights
+![AI Insights](screenshots/07-ai-insights.png)
 
-## Technology Stack
+## ✨ Key Features
 
-| Layer | Technology |
+- **Role-Based Access:** Separate Admin and User experiences.
+- **Admin Panel:** Manage team members and send user invitations through email.
+- **Company Research:** Enter a company website URL to initiate research.
+- **Web Crawling:** Extract website content using Firecrawl.
+- **AI-Powered Summaries:** Generate company summaries using Google Gemini.
+- **Business Insights:** Present structured research results and AI-generated insights.
+- **Email Invitations:** Send invitations using Gmail SMTP.
+- **Interactive UI:** Clean and responsive interface built with React.
+
+## 🛠️ Technology Stack
+
+| Area | Technologies |
 |---|---|
 | Frontend | React, JavaScript, Vite |
 | Backend | Python, FastAPI |
 | Web Crawling | Firecrawl |
 | Generative AI | Google Gemini |
-| Email Integration | Gmail SMTP |
-| Environment Configuration | python-dotenv |
-| Version Control | Git and GitHub |
+| Email Integration | Gmail SMTP, Python smtplib |
+| Configuration | Python dotenv |
+| API Communication | REST APIs |
 
-## Project Structure
+## 📁 Project Structure
 
 ```text
 troviqai-scout/
 │
 ├── backend/
-│   ├── main.py
 │   ├── services/
-│   ├── .env.example
-│   └── requirements.txt
+│   │   ├── email_service.py
+│   │   └── ...
+│   ├── main.py
+│   ├── requirements.txt
+│   └── .env.example
 │
 ├── frontend/
 │   ├── src/
 │   ├── public/
 │   └── package.json
 │
+├── screenshots/
+│   ├── 01-homepage.png
+│   ├── 02-homepage.png
+│   ├── 03-admin-dashboard.png
+│   ├── 04-user-dashboard.png
+│   ├── 05-company-research.png
+│   ├── 06-research-result.png
+│   └── 07-ai-insights.png
+│
 ├── .gitignore
-├── README.md
-└── PROMPT_LOG.md
+├── DESIGN.md
+├── PROMPT_LOG.md
+└── README.md
 ```
 
-## Prerequisites
+## ⚙️ Getting Started
 
-- Python installed
-- Node.js and npm installed
+Follow these steps to run the project locally.
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Python 3.10 or later
+- Node.js and npm
+- Git
 - Firecrawl API key
 - Google Gemini API key
-- Gmail account with 2-Step Verification enabled and an App Password
-
-## Setup Instructions
+- Gmail account with an App Password for SMTP email functionality
 
 ### 1. Clone the Repository
 
 ```bash
-git clone <your-github-repository-url>
+git clone https://github.com/rashmidevi-tech/troviqai-scout.git
 cd troviqai-scout
 ```
 
 ### 2. Backend Setup
 
-Navigate to the backend directory:
+Navigate to the backend folder:
 
 ```bash
 cd backend
@@ -99,51 +123,48 @@ python -m venv .venv
 
 Activate the virtual environment on Windows:
 
-```powershell
-.\.venv\Scripts\Activate.ps1
+```bash
+.venv\Scripts\activate
 ```
 
-Install dependencies:
+Install the required dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Configure Environment Variables
+### 3. Environment Configuration
 
-Create a `.env` file inside the backend directory using `.env.example` as a reference.
+Create a `.env` file inside the `backend` folder.
 
-Configure the following variables:
+Use `.env.example` as a reference and configure the following environment variables:
 
 ```env
 FIRECRAWL_API_KEY=your_firecrawl_api_key
 GEMINI_API_KEY=your_gemini_api_key
-
 SMTP_EMAIL=your_gmail_address@gmail.com
 SMTP_APP_PASSWORD=your_gmail_app_password
 ```
 
-**Important:** Never commit `.env` or expose API keys, passwords, or other credentials in the repository.
+**Important:** Never commit your actual `.env` file or expose API keys and email credentials in the repository.
 
-### 4. Start the Backend
+### 4. Run the Backend
 
-From the backend directory:
+From the backend directory, execute:
 
-```powershell
-.\.venv\Scripts\python.exe -m uvicorn main:app --reload
+```bash
+python -m uvicorn main:app --reload
 ```
 
 Backend URL:
 
-`http://localhost:8000`
-
-API documentation:
-
-`http://localhost:8000/docs`
+```text
+http://localhost:8000
+```
 
 ### 5. Frontend Setup
 
-Open another terminal and navigate to the frontend directory:
+Open a new terminal and navigate to the frontend folder:
 
 ```bash
 cd frontend
@@ -163,27 +184,44 @@ npm run dev
 
 Frontend URL:
 
-`http://localhost:5173`
+```text
+http://localhost:5173
+```
 
-## API Endpoints
+## 🔗 Backend API
 
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | `/health` | Backend health check |
-| POST | `/api/company/summary` | Crawl company website and generate AI summary |
-| POST | `/api/admin/invite` | Send team member invitation email |
+The backend exposes REST API endpoints for application functionality.
 
-## Security
+| Endpoint | Purpose |
+|---|---|
+| `/` | Backend root endpoint |
+| `/api/company/summary` | Generate AI-powered company summaries |
+| `/docs` | Explore API documentation through Swagger UI |
 
-- API keys and credentials are maintained using environment variables.
-- `.env` files are excluded from Git tracking.
-- `.env.example` contains placeholder configuration values only.
-- Gmail App Passwords must never be committed to the repository.
+The complete API documentation is available at:
 
-## Project Documentation
+`http://localhost:8000/docs`
 
-Refer to `PROMPT_LOG.md` for the development history, AI-assisted implementation decisions, accepted changes, rejected suggestions, and reasoning behind technical decisions.
+## 🔐 Security Considerations
 
-## Acknowledgements
+- Sensitive credentials are maintained in environment variables.
+- `.env` files are excluded from Git using `.gitignore`.
+- `.env.example` provides placeholder configuration for local setup.
+- Admin and User interfaces provide separate role-based experiences.
 
-Built as an AI-assisted software development case study, demonstrating frontend development, backend API integration, web crawling, Generative AI, email integration, and iterative problem-solving.
+## 📚 Project Documentation
+
+Additional project documentation:
+
+- [Design Documentation](DESIGN.md)
+- [Development and Prompt Log](PROMPT_LOG.md)
+
+## 👩‍💻 About the Project
+
+TroviqAI Scout demonstrates the integration of modern frontend development, Python-based backend APIs, web crawling, and Generative AI to build an AI-powered company intelligence application.
+
+It brings together full-stack development and AI capabilities to convert publicly available company website information into meaningful business insights.
+
+---
+
+**TroviqAI Scout – Turning company websites into actionable business insights.**
