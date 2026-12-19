@@ -9,25 +9,25 @@ The application combines web crawling and Generative AI to collect website infor
 ## 🚀 Application Preview
 
 ### 1. Homepage
-![TroviqAI Scout Homepage](screenshots/01-homepage.png)
+![TroviqAI Scout Homepage](Screenshots/01-homepage.png)
 
 ### 2. Role Selection
-![Role Selection](screenshots/02-homepage.png)
+![Role Selection](Screenshots/02-homepage.png)
 
 ### 3. Admin Dashboard
-![Admin Dashboard](screenshots/03-admin-dashboard.png)
+![Admin Dashboard](Screenshots/03-admin-dashboard.png)
 
 ### 4. User Dashboard
-![User Dashboard](screenshots/04-user-dashboard.png)
+![User Dashboard](Screenshots/04-user-dashboard.png)
 
 ### 5. Company Research
-![Company Research](screenshots/05-company-research.png)
+![Company Research](Screenshots/05-company-research.png)
 
 ### 6. Research Results
-![Research Results](screenshots/06-research-result.png)
+![Research Results](Screenshots/06-research-result.png)
 
 ### 7. AI-Generated Insights
-![AI Insights](screenshots/07-ai-insights.png)
+![AI Insights](Screenshots/07-ai-insights.png)
 
 ## ✨ Key Features
 
@@ -70,7 +70,7 @@ troviqai-scout/
 │   ├── public/
 │   └── package.json
 │
-├── screenshots/
+├── Screenshots/
 │   ├── 01-homepage.png
 │   ├── 02-homepage.png
 │   ├── 03-admin-dashboard.png
